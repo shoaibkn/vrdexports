@@ -1,26 +1,156 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-heading: var(--font-geist-sans), sans-serif;
+  
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+
+  /* Brand Colors from VRD Exports Logo */
+  --color-brand-red: #E73237;
+  --color-brand-dark: #1C201F;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Premium Monochrome styling with brand accent colors (Light Theme) */
+  --background: oklch(0.99 0 0); /* Off-white #fafafa */
+  --foreground: oklch(0.18 0.005 180); /* Brand Dark gray #1C201F */
+  
+  --card: oklch(1 0 0); /* Pure white #ffffff */
+  --card-foreground: oklch(0.18 0.005 180);
+  
+  --popover: oklch(0.99 0 0);
+  --popover-foreground: oklch(0.18 0.005 180);
+  
+  --primary: oklch(0.18 0.005 180); /* Brand Dark background for buttons/text */
+  --primary-foreground: oklch(0.99 0 0); /* White text */
+  
+  --secondary: oklch(0.96 0 0); /* Light gray #f3f4f6 */
+  --secondary-foreground: oklch(0.18 0.005 180);
+  
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.45 0 0); /* Soft gray for captions */
+  
+  --accent: #E73237; /* Brand Red accent */
+  --accent-foreground: oklch(0.99 0 0);
+  
+  --destructive: oklch(0.55 0.18 20);
+  --destructive-foreground: oklch(0.99 0 0);
+  
+  --border: oklch(0.18 0.005 180 / 10%); /* Thin light gray border based on brand dark */
+  --input: oklch(0.18 0.005 180 / 10%);
+  --ring: #E73237; /* Ring uses brand red */
+  
+  --radius: 0rem; /* Sharp box borders for blueprint layout */
+}
+
+.dark {
+  /* Dark Theme */
+  --background: oklch(0.08 0 0); /* #141414 */
+  --foreground: oklch(0.98 0 0); /* #fafafa */
+  
+  --card: oklch(0.1 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  
+  --popover: oklch(0.08 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  
+  --primary: oklch(0.98 0 0);
+  --primary-foreground: oklch(0.08 0 0);
+  
+  --secondary: oklch(0.15 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  
+  --muted: oklch(0.12 0 0);
+  --muted-foreground: oklch(0.65 0 0);
+  
+  --accent: #E73237;
+  --accent-foreground: oklch(0.98 0 0);
+  
+  --destructive: oklch(0.6 0.18 20);
+  --destructive-foreground: oklch(0.98 0 0);
+  
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: #E73237;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  
+  body {
+    @apply bg-background text-foreground overflow-x-hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom Utilities for Fabrica-style Borders and Grid Lines */
+.grid-line-x {
+  background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+  background-size: 100% 1px;
+}
+
+.grid-line-y {
+  background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 1px 100%;
+}
+
+/* Fine grid pattern backdrop - adjusted opacity and using brand dark color line */
+.bg-grid-pattern {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(28, 32, 31, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 32, 31, 0.02) 1px, transparent 1px);
+}
+
+@keyframes noiseAnimation {
+  0% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(-5%, -5%, 0); }
+  20% { transform: translate3d(-10%, 5%, 0); }
+  30% { transform: translate3d(5%, -10%, 0); }
+  40% { transform: translate3d(-5%, 15%, 0); }
+  50% { transform: translate3d(-10%, 10%, 0); }
+  60% { transform: translate3d(15%, 5%, 0); }
+  70% { transform: translate3d(5%, 10%, 0); }
+  80% { transform: translate3d(-15%, 5%, 0); }
+  90% { transform: translate3d(10%, 5%, 0); }
+  100% { transform: translate3d(5%, 15%, 0); }
 }
