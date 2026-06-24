@@ -23,7 +23,7 @@ export default function AboutPage() {
 
   const teamMembers = [
     {
-      name: "Vatsal Guwahati",
+      name: "Vatsal Guwalani",
       role: "Director",
       email: "vatsal@vrdexports.in",
       image: "/director-portrait.png",

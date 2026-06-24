@@ -166,7 +166,7 @@ export default function HomePage() {
 
   const teamMembers = [
     {
-      name: "Vatsal Guwahati",
+      name: "Vatsal Guwalani",
       role: "Director",
       email: "vatsal@vrdexports.in",
       image: "/director-portrait.png",
@@ -791,7 +791,7 @@ export default function HomePage() {
                     <div className="border-[4px] border-white rounded-[28px] overflow-hidden w-24 h-28 md:w-28 md:h-32 relative bg-neutral-200 shadow-2xl flex-shrink-0">
                       <Image
                         src="/director-portrait.png"
-                        alt="Vatsal Guwahati"
+                        alt="Vatsal Guwalani"
                         fill
                         sizes="(max-width: 768px) 96px, 112px"
                         className="object-cover object-center grayscale group-hover:scale-110 transition-transform duration-500"
@@ -808,7 +808,7 @@ export default function HomePage() {
                           at VRD Exports
                         </span>
                         <span className="text-sm md:text-base font-extrabold tracking-tight text-black mt-1.5 md:mt-2">
-                          Vatsal Guwahati
+                          Vatsal Guwalani
                         </span>
                       </div>
 
