@@ -161,8 +161,8 @@ export default function CatalogPage() {
       );
 
   return (
-    <div className="w-full min-h-screen py-16">
-      <div className="w-full px-4 md:px-10">
+    <div className="w-full min-h-screen py-8">
+      <div className="w-[calc(100%-2rem)] mx-4 my-8 rounded-[32px] overflow-hidden border border-border/10 bg-white dark:bg-neutral-900 shadow-sm py-16 px-6 md:px-16">
         
         {/* Header Title */}
         <div className="border-b border-border pb-10 mb-12">
@@ -189,7 +189,7 @@ export default function CatalogPage() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`font-mono text-[10px] py-1.5 px-4 uppercase tracking-widest border transition-all ${
+                className={`font-mono text-[10px] py-1.5 px-4 uppercase tracking-widest border transition-all rounded-full ${
                   activeCategory === cat
                     ? "bg-brand-red text-white border-brand-red font-bold shadow-sm"
                     : "bg-card/10 text-muted-foreground border-border hover:border-brand-red hover:text-brand-red"
@@ -206,11 +206,11 @@ export default function CatalogPage() {
           {filteredProducts.map((prod) => (
             <StaggerItem
               key={prod.id}
-              className="group flex flex-col justify-between border border-border bg-card/10 p-6 hover:bg-card/30 hover:border-neutral-700 transition-all duration-300"
+              className="group flex flex-col justify-between border border-border bg-card/10 p-6 rounded-[32px] hover:bg-card/30 hover:border-neutral-700 transition-all duration-300"
             >
               <div>
                 <div className="flex justify-between items-center mb-6">
-                  <span className="font-mono text-[9px] uppercase py-0.5 px-2 border border-border text-muted-foreground">
+                  <span className="font-mono text-[9px] uppercase py-0.5 px-2 border border-border text-muted-foreground rounded-full">
                     {prod.category}
                   </span>
                   <span className="font-mono text-[9px] text-muted-foreground opacity-50">
@@ -219,7 +219,7 @@ export default function CatalogPage() {
                 </div>
 
                 {/* Blueprint Drawing Container */}
-                <div className="w-full h-44 bg-black/50 border border-border/40 flex items-center justify-center p-3 relative overflow-hidden mb-6">
+                <div className="w-full h-44 bg-neutral-950 border border-neutral-850 flex items-center justify-center p-6 overflow-hidden mb-6 bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:20px_20px] rounded-2xl relative">
                   {prod.svgPath}
                   <span className="absolute bottom-2 right-2 font-mono text-[8px] text-neutral-600 tracking-wider">CAD DEV0{prod.id.slice(-1)}</span>
                 </div>
@@ -251,7 +251,7 @@ export default function CatalogPage() {
 
                 <Link
                   href={`/catalog/${prod.id}`}
-                  className="w-full text-center py-2.5 bg-brand-dark hover:bg-brand-red text-white font-mono text-[10px] uppercase tracking-widest font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full text-center py-2.5 bg-brand-dark hover:bg-brand-red text-white font-mono text-[10px] uppercase tracking-widest font-bold transition-all flex items-center justify-center gap-1.5 rounded-full shadow-sm"
                 >
                   View Details & Spec Sheet
                   <ArrowRight className="h-3.5 w-3.5" />

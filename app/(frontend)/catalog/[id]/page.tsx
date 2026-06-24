@@ -124,8 +124,8 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="w-full py-16">
-      <div className="w-full px-4 md:px-10">
+    <div className="w-full min-h-screen py-8">
+      <div className="w-[calc(100%-2rem)] mx-4 my-8 rounded-[32px] overflow-hidden border border-border/10 bg-white dark:bg-neutral-900 shadow-sm py-16 px-6 md:px-16">
         
         {/* Back Link */}
         <div className="mb-8">
@@ -154,7 +154,7 @@ export default async function ProductDetailPage({
           
           {/* Left Column: Product Sketch & Capabilities */}
           <div className="lg:col-span-5 flex flex-col gap-8">
-            <div className="w-full aspect-[4/3] bg-black/60 border border-border flex items-center justify-center p-6 relative overflow-hidden">
+            <div className="w-full aspect-[4/3] bg-neutral-950 border border-neutral-850 flex items-center justify-center p-6 overflow-hidden bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:20px_20px] rounded-2xl relative">
               {product.svgPath}
               <div className="absolute top-4 left-4 font-mono text-[9px] text-muted-foreground opacity-60">
                 BLUEPRINT SCALE: 1:1.5
@@ -165,7 +165,7 @@ export default async function ProductDetailPage({
             </div>
 
             {/* Quality Certifications info block */}
-            <div className="border border-border p-6 bg-card/10 flex flex-col gap-4 font-mono text-xs">
+            <div className="border border-border p-6 bg-card/10 flex flex-col gap-4 font-mono text-xs rounded-[28px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300">
               <h3 className="uppercase font-bold tracking-wider text-foreground flex items-center gap-2">
                 <Medal className="h-4 w-4 text-neutral-400" />
                 Customization Available
@@ -188,7 +188,7 @@ export default async function ProductDetailPage({
           </div>
 
           {/* Right Column: Spec sheet table */}
-          <div className="lg:col-span-7 border border-border bg-card/5">
+          <div className="lg:col-span-7 border border-border bg-card/5 rounded-[28px] overflow-hidden">
             <div className="px-6 py-4 border-b border-border flex justify-between items-center font-mono text-xs text-muted-foreground">
               <span className="uppercase font-bold tracking-wider text-foreground">Technical Specifications</span>
               <span>Metric Standard</span>
@@ -211,7 +211,7 @@ export default async function ProductDetailPage({
         </div>
 
         {/* CTA Inquire Footer */}
-        <div className="mt-16 border border-border p-8 bg-card/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-16 border border-border p-8 bg-card/20 flex flex-col sm:flex-row items-center justify-between gap-6 rounded-[32px]">
           <div className="flex items-start gap-4">
             <span className="p-3 border border-border/80 rounded-full text-muted-foreground bg-black/40">
               <Info className="h-5 w-5" />
@@ -227,7 +227,7 @@ export default async function ProductDetailPage({
           </div>
           <Link
             href={`/contact?model=${resolvedParams.id}`}
-            className="group whitespace-nowrap inline-flex items-center justify-center bg-brand-red px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest text-white transition-all hover:bg-brand-red/90 shadow-md"
+            className="group whitespace-nowrap inline-flex items-center justify-center bg-brand-red px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest text-white transition-all hover:bg-brand-red/90 rounded-full shadow-md"
           >
             Inquire About Model
             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />

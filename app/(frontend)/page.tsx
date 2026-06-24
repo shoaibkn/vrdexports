@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import {
   ArrowRight,
   CaretRight,
@@ -11,6 +11,9 @@ import {
   PlusCircle,
   Plus,
   Minus,
+  Envelope,
+  ChartLineUp,
+  CheckCircle,
 } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
 import LinkNext from "next/link";
@@ -22,14 +25,192 @@ import {
 } from "@/components/motion/fade-in";
 import { TextRoll } from "@/components/motion-primitives/text-roll";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
+
+function ContactFormInner() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+
+  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading");
+    setTimeout(() => {
+      setStatus("success");
+      setFormData({
+        name: "",
+        email: "",
+        message: "",
+      });
+    }, 1500);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <div className="bg-white text-black p-6 sm:p-10 rounded-[28px] flex flex-col gap-6 shadow-xl w-full max-w-md mx-auto">
+      <div className="flex flex-col text-left select-none">
+        <span className="font-mono text-xs uppercase tracking-widest text-neutral-400">
+          VRD EXPORTS
+        </span>
+        <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 leading-tight mt-2">
+          Have a project <span className="text-neutral-500 font-normal">in mind?</span>
+        </h3>
+      </div>
+
+      {status === "success" ? (
+        <div className="flex flex-col items-center justify-center py-10 text-center animate-in fade-in zoom-in duration-300">
+          <CheckCircle className="h-12 w-12 text-emerald-500 mb-4" />
+          <h4 className="font-sans text-sm font-bold uppercase tracking-wider text-neutral-900 mb-2">
+            Inquiry received
+          </h4>
+          <p className="text-xs text-neutral-500 max-w-[240px] leading-relaxed mb-6">
+            Thank you for reaching out. A representative from our Agra division will review your specs and respond within 24 hours.
+          </p>
+          <button
+            onClick={() => setStatus("idle")}
+            className="bg-black hover:bg-neutral-800 text-white py-3 px-6 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest transition-all cursor-pointer text-center"
+          >
+            Send another
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-left font-sans text-xs">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="name" className="text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
+              Your name*
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              value={formData.name}
+              onChange={handleChange}
+              disabled={status === "loading"}
+              className="bg-neutral-50 border border-neutral-200/60 p-4 rounded-xl outline-none focus:border-neutral-400 text-neutral-900 text-sm transition-all placeholder:text-neutral-300"
+              placeholder="John Doe"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
+              E-mail*
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              value={formData.email}
+              onChange={handleChange}
+              disabled={status === "loading"}
+              className="bg-neutral-50 border border-neutral-200/60 p-4 rounded-xl outline-none focus:border-neutral-400 text-neutral-900 text-sm transition-all placeholder:text-neutral-300"
+              placeholder="hello@site.com"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="message" className="text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
+              Message
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={4}
+              value={formData.message}
+              onChange={handleChange}
+              disabled={status === "loading"}
+              className="bg-neutral-50 border border-neutral-200/60 p-4 rounded-xl outline-none focus:border-neutral-400 text-neutral-900 text-sm transition-all resize-none placeholder:text-neutral-300"
+              placeholder="Your message"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="w-full bg-black hover:bg-neutral-800 disabled:bg-neutral-400 text-white py-4 px-6 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest transition-all active:scale-[0.98] text-center cursor-pointer mt-2"
+          >
+            {status === "loading" ? "Sending..." : "Send Message"}
+          </button>
+        </form>
+      )}
+
+      <div className="text-[10px] text-neutral-400 leading-normal border-t border-neutral-100 pt-4 text-center">
+        By submitting, you agree to our{" "}
+        <LinkNext href="/terms" className="underline hover:text-black transition-colors font-medium">
+          Terms
+        </LinkNext>{" "}
+        and{" "}
+        <LinkNext href="/privacy" className="underline hover:text-black transition-colors font-medium">
+          Privacy Policy
+        </LinkNext>
+        .
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
   const [showBottomBlur, setShowBottomBlur] = useState(false);
 
+  const teamMembers = [
+    {
+      name: "Vatsal Guwahati",
+      role: "Director",
+      email: "vatsal@vrdexports.in",
+      image: "/director-portrait.png",
+      about: "Directing global manufacturing strategy, export compliance, and foreign distributor relations.",
+    },
+    {
+      name: "Ankur Sharma",
+      role: "Unit Head",
+      email: "ankur@vrdexports.in",
+      image: "/michael-wilson.png",
+      about: "Supervising automated assembly lines, material preparation, and millimetric lasting calibrations.",
+    },
+    {
+      name: "Gopal Mandal",
+      role: "Accounts HOD",
+      email: "gopal@vrdexports.in",
+      image: "/christopher-miller.png",
+      about: "Managing financial audits, transaction clearing, and credit management for bulk import/export accounts.",
+    },
+    {
+      name: "Akhil Dixit",
+      role: "HR & Compliance",
+      email: "akhil@vrdexports.in",
+      image: "/sarah-johnson.png",
+      about: "Ensuring strict social audit compliance, BSCI/ISO standards, workplace health safety, and fair labor.",
+    },
+    {
+      name: "Rajesh Gupta",
+      role: "Maintenance Head",
+      email: "rajesh@vrdexports.in",
+      image: "/lauren-thompson.png",
+      about: "Maintaining machinery precision, German lasting tracks, DIP injection systems, and factory tooling.",
+    },
+  ];
+
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
+      const scrollY = window.scrollY;
+      const totalHeight = document.documentElement.scrollHeight;
+      const viewportHeight = window.innerHeight;
+      const remainingDistance = totalHeight - (scrollY + viewportHeight);
+      
+      // Hide bottom blur when scrolled near the top or when approaching the footer at the bottom
+      if (scrollY > 50 && remainingDistance > 650) {
         setShowBottomBlur(true);
       } else {
         setShowBottomBlur(false);
@@ -37,7 +218,12 @@ export default function HomePage() {
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    // Add load and resize listeners to recalculate scroll heights dynamically
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   // Mock footwear data with detailed SVGs styled as minimalist blueprint drawings
@@ -534,22 +720,19 @@ export default function HomePage() {
           {/* Main Hero Grid Layout */}
           <div className="relative z-20 w-full flex flex-col flex-grow justify-between gap-8 md:gap-12">
             {/* Top Row: Title & Segments */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 md:gap-10 w-full">
+             <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 md:gap-10 w-full">
               {/* Title */}
               <div className="flex flex-col select-none">
                 <FadeIn direction="left" delay={0.2} duration={0.8}>
                   <div className="flex items-start">
-                    <h1 className="text-[13vw] md:text-[8.5vw] font-black lowercase leading-[0.75] tracking-tighter text-white">
-                      vrdexports
+                    <h1 className="text-[11vw] md:text-[7.5vw] font-black uppercase leading-[0.75] tracking-tighter text-white">
+                      V<span className="text-brand-red">R</span>D EXPORTS
                     </h1>
-                    <span className="ml-1 md:ml-2 text-[5vw] md:text-[3vw] font-bold leading-none aspect-square flex items-center justify-center border border-white rounded-full w-[1.4em] h-[1.4em] text-white self-start mt-0.5 select-none">
-                      R
-                    </span>
                   </div>
                 </FadeIn>
                 <FadeIn direction="left" delay={0.3} duration={0.8}>
-                  <span className="text-[9vw] md:text-[5.5vw] font-extrabold uppercase tracking-tight text-white/95 leading-none mt-3 block">
-                    Studio
+                  <span className="text-[6vw] md:text-[3.5vw] font-mono tracking-widest text-neutral-400 leading-none mt-4 block">
+                    EST. 1998
                   </span>
                 </FadeIn>
               </div>
@@ -590,7 +773,7 @@ export default function HomePage() {
 
                 <FadeIn direction="up" delay={0.6} duration={0.8}>
                   <span className="block text-left font-mono text-[10px] tracking-widest text-neutral-400 select-none pt-4 border-t border-white/5 md:border-none md:pt-0">
-                    © 2026 vrdexports® Studio
+                    © 2026 VRD Exports
                   </span>
                 </FadeIn>
               </div>
@@ -603,15 +786,15 @@ export default function HomePage() {
                   duration={0.8}
                   className="w-full md:w-auto"
                 >
-                  <div className="flex items-center gap-0 hover:scale-[1.02] transition-transform duration-300 w-fit">
+                  <div className="flex items-center gap-0 hover:scale-[1.02] transition-transform duration-300 w-fit group">
                     {/* Left Card: Outline Frame for Director Photo */}
                     <div className="border-[4px] border-white rounded-[28px] overflow-hidden w-24 h-28 md:w-28 md:h-32 relative bg-neutral-200 shadow-2xl flex-shrink-0">
                       <Image
                         src="/director-portrait.png"
-                        alt="Siddharth Verma"
+                        alt="Vatsal Guwahati"
                         fill
                         sizes="(max-width: 768px) 96px, 112px"
-                        className="object-cover object-center grayscale"
+                        className="object-cover object-center grayscale group-hover:scale-110 transition-transform duration-500"
                       />
                     </div>
 
@@ -622,10 +805,10 @@ export default function HomePage() {
                           Director
                         </span>
                         <span className="text-[8px] md:text-[10px] font-medium text-neutral-500 mt-1">
-                          at vrdexports®
+                          at VRD Exports
                         </span>
                         <span className="text-sm md:text-base font-extrabold tracking-tight text-black mt-1.5 md:mt-2">
-                          Siddharth Verma
+                          Vatsal Guwahati
                         </span>
                       </div>
 
@@ -674,7 +857,7 @@ export default function HomePage() {
           <StaggerContainer className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <StaggerItem className="flex flex-col gap-4">
               <span className="text-6xl md:text-[5.5rem] font-extrabold tracking-tighter text-foreground leading-none">
-                3m+
+                <AnimatedNumber value={3} suffix="m+" />
               </span>
               <p className="text-xs sm:text-sm text-muted-foreground leading-snug font-sans max-w-[180px]">
                 Pairs manufactured
@@ -683,7 +866,7 @@ export default function HomePage() {
             </StaggerItem>
             <StaggerItem className="flex flex-col gap-4">
               <span className="text-6xl md:text-[5.5rem] font-extrabold tracking-tighter text-foreground leading-none">
-                27+
+                <AnimatedNumber value={27} suffix="+" />
               </span>
               <p className="text-xs sm:text-sm text-muted-foreground leading-snug font-sans max-w-[180px]">
                 Successful
@@ -693,7 +876,7 @@ export default function HomePage() {
             </StaggerItem>
             <StaggerItem className="flex flex-col gap-4">
               <span className="text-6xl md:text-[5.5rem] font-extrabold tracking-tighter text-foreground leading-none">
-                98%
+                <AnimatedNumber value={98} suffix="%" />
               </span>
               <p className="text-xs sm:text-sm text-muted-foreground leading-snug font-sans max-w-[180px]">
                 Client
@@ -703,7 +886,7 @@ export default function HomePage() {
             </StaggerItem>
             <StaggerItem className="flex flex-col gap-4">
               <span className="text-6xl md:text-[5.5rem] font-extrabold tracking-tighter text-foreground leading-none">
-                50k+
+                <AnimatedNumber value={50} suffix="k+" />
               </span>
               <p className="text-xs sm:text-sm text-muted-foreground leading-snug font-sans max-w-[180px]">
                 Monthly production
@@ -716,25 +899,52 @@ export default function HomePage() {
       </section>
 
       {/* 3. INTRODUCTION / PHILOSOPHY */}
-      <section className="w-full px-4 md:px-10 py-24 border-b border-border">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-8">
-          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground lg:col-span-1">
-            <span>[ Our Philosophy ]</span>
-          </div>
-          <div className="lg:col-span-2 flex flex-col gap-8">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight uppercase text-foreground leading-tight">
-              Honoring Agra's legacy of leather craft, augmented with automated
-              industrial engineering.
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Agra has been India's footwear manufacturing capital for
-              centuries. At VRD Exports, we preserve this historical
-              hand-stitching dexterity while utilizing international
-              manufacturing standards. Our design, sourcing, lasting, and
-              packaging steps are unified under strict quality checkpoints,
-              producing footwear that is durable, orthopedically sound, and
-              globally competitive.
-            </p>
+      <section className="relative w-full px-4 pb-4 pt-0">
+        <div className="relative w-full rounded-4xl overflow-hidden bg-white dark:bg-neutral-900 border border-border/10 py-16 md:py-20 px-6 md:px-16 shadow-sm flex items-center min-h-[50vh]">
+          {/* Content Wrapper */}
+          <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            {/* Left side: Visual representing Agra's heritage craft */}
+            <div className="lg:col-span-5 relative w-full h-[320px] rounded-3xl overflow-hidden border border-border bg-neutral-100 group">
+              <Image 
+                src="/craftsman-portrait.png" 
+                alt="Agra Leather Craftsman" 
+                fill 
+                sizes="(max-w-768px) 100vw, 40vw"
+                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-4 left-4 text-white font-mono text-[9px] uppercase tracking-widest bg-black/40 px-3 py-1 rounded-full backdrop-blur-sm select-none">
+                Heritage dexterity
+              </div>
+            </div>
+
+            {/* Right side: Philosophy copy */}
+            <div className="lg:col-span-7 flex flex-col gap-6 text-left">
+              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block select-none">
+                [ Our Philosophy ]
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase text-foreground leading-tight">
+                Honoring Agra's legacy of leather craft, augmented with automated industrial engineering.
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Agra has been India's footwear manufacturing capital for centuries. At VRD Exports, we preserve this historical hand-stitching dexterity while utilizing international manufacturing standards. Our design, sourcing, lasting, and packaging steps are unified under strict quality checkpoints, producing footwear that is durable, orthopedically sound, and globally competitive.
+              </p>
+              
+              {/* Subtle feature pills */}
+              <div className="flex flex-wrap gap-2 mt-4 font-mono text-[10px] uppercase tracking-wider select-none">
+                <span className="border border-border/60 bg-neutral-50 dark:bg-neutral-800 text-muted-foreground px-3 py-1.5 rounded-full">
+                  Hand-stitched precision
+                </span>
+                <span className="border border-border/60 bg-neutral-50 dark:bg-neutral-800 text-muted-foreground px-3 py-1.5 rounded-full">
+                  ISO 9001:2015
+                </span>
+                <span className="border border-border/60 bg-neutral-50 dark:bg-neutral-800 text-muted-foreground px-3 py-1.5 rounded-full">
+                  LWG Tannery sourced
+                </span>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -751,7 +961,7 @@ export default function HomePage() {
           </div>
           <div className="lg:col-span-9 flex flex-col gap-6">
             <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block select-none">
-              vrdexports®
+              VRD EXPORTS
             </span>
             <h2 className="text-4xl sm:text-5xl md:text-7vw font-extrabold tracking-tighter leading-[0.95] text-foreground uppercase max-w-4xl">
               How we develop{" "}
@@ -775,7 +985,7 @@ export default function HomePage() {
             direction="up"
             delay={0.1}
             duration={0.6}
-            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300"
+            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300 group"
           >
             {/* Dots + Number Row */}
             <div className="flex justify-between items-center w-full">
@@ -797,7 +1007,7 @@ export default function HomePage() {
                   src="/step-team.png"
                   alt="Collaborate"
                   fill
-                  className="object-cover grayscale"
+                  className="object-cover grayscale group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
               <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
@@ -811,7 +1021,7 @@ export default function HomePage() {
             direction="up"
             delay={0.2}
             duration={0.6}
-            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300"
+            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300 group"
           >
             {/* Dots + Number Row */}
             <div className="flex justify-between items-center w-full">
@@ -833,7 +1043,7 @@ export default function HomePage() {
                   src="/step-lasts.png"
                   alt="Custom lasts"
                   fill
-                  className="object-cover grayscale"
+                  className="object-cover grayscale group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
               <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
@@ -847,7 +1057,7 @@ export default function HomePage() {
             direction="up"
             delay={0.3}
             duration={0.6}
-            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300"
+            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300 group"
           >
             {/* Dots + Number Row */}
             <div className="flex justify-between items-center w-full">
@@ -869,7 +1079,7 @@ export default function HomePage() {
                   src="/step-price.png"
                   alt="Pricing"
                   fill
-                  className="object-cover grayscale"
+                  className="object-cover grayscale group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
               <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
@@ -883,7 +1093,7 @@ export default function HomePage() {
             direction="up"
             delay={0.4}
             duration={0.6}
-            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300"
+            className="bg-white dark:bg-card border border-border/10 rounded-[28px] p-6 flex flex-col justify-between min-h-[160px] hover:scale-[1.02] hover:shadow-sm transition-all duration-300 group"
           >
             {/* Dots + Number Row */}
             <div className="flex justify-between items-center w-full">
@@ -905,7 +1115,7 @@ export default function HomePage() {
                   src="/step-track.png"
                   alt="Quality"
                   fill
-                  className="object-cover grayscale"
+                  className="object-cover grayscale group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
               <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
@@ -952,7 +1162,7 @@ export default function HomePage() {
               alt="Why choose us - VRD craftsmanship"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover object-center grayscale hover:grayscale-0 transition-all duration-500"
+              className="object-cover object-center grayscale group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500"
             />
             {/* Tiny circle plus overlay on top right */}
             <div className="absolute top-4 right-4 bg-black/40 text-white p-1.5 rounded-full z-10 select-none">
@@ -1086,7 +1296,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 mb-20 items-start">
           <div className="lg:col-span-3 flex flex-col gap-2 select-none">
             <span className="font-mono text-xs uppercase tracking-widest text-foreground block">
-              vrdexports®
+              VRD EXPORTS
             </span>
             <span className="text-[10px] font-mono text-muted-foreground mt-1 block">
               Every collection we develop is engineered for global success.
@@ -1134,8 +1344,8 @@ export default function HomePage() {
 
             {/* Center Header */}
             <div className="relative z-20 w-full text-left my-8 select-none">
-              <h3 className="text-5xl sm:text-6xl md:text-7vw font-black tracking-tighter leading-none text-white/95 lowercase">
-                vrdexports®
+              <h3 className="text-5xl sm:text-6xl md:text-7vw font-black tracking-tighter leading-none text-white/95 uppercase">
+                VRD EXPORTS
               </h3>
             </div>
 
@@ -1313,7 +1523,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 mb-20 items-start">
           <div className="lg:col-span-3 flex flex-col gap-2 select-none">
             <span className="font-mono text-xs uppercase tracking-widest text-foreground block">
-              vrdexports®
+              VRD EXPORTS
             </span>
             <span className="text-[10px] font-mono text-muted-foreground mt-1 block">
               Every footwear collection is engineered for durability and compliance.
@@ -1361,8 +1571,8 @@ export default function HomePage() {
 
             {/* Center Header */}
             <div className="relative z-20 w-full text-left my-8 select-none">
-              <h3 className="text-5xl sm:text-6xl md:text-7vw font-black tracking-tighter leading-none text-white/95 lowercase">
-                vrdexports®
+              <h3 className="text-5xl sm:text-6xl md:text-7vw font-black tracking-tighter leading-none text-white/95 uppercase">
+                VRD EXPORTS
               </h3>
             </div>
 
@@ -1534,112 +1744,156 @@ export default function HomePage() {
       </section>
 
       {/* 4. FEATURED PRODUCTS (Monochrome blueprints grid) */}
-      <section className="w-full px-4 md:px-10 py-24 border-b border-border">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block mb-4">
-              [ Key Segments ]
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tighter uppercase">
-              Featured Footwear
-            </h2>
-          </div>
-          <LinkNext
-            href="/catalog"
-            className="group font-mono text-[10px] uppercase tracking-widest text-foreground hover:text-muted-foreground flex items-center gap-1.5 transition-colors"
-          >
-            View full catalog{" "}
-            <CaretRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </LinkNext>
-        </div>
-
-        <StaggerContainer className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {featuredProducts.map((prod, idx) => (
-            <StaggerItem
-              key={prod.id}
-              className="group flex flex-col justify-between border border-border bg-card/20 p-6 transition-all hover:bg-card/40 hover:border-neutral-700"
+      <section className="relative w-full px-4 pb-4 pt-0">
+        <div className="relative w-full rounded-4xl overflow-hidden bg-neutral-50 dark:bg-neutral-900/50 border border-border/10 py-16 md:py-24 px-6 md:px-12">
+          
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block mb-4 select-none">
+                [ Key Segments ]
+              </span>
+              <h2 className="text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground leading-none">
+                Featured Footwear
+              </h2>
+            </div>
+            <LinkNext
+              href="/catalog"
+              className="group font-mono text-[10px] uppercase tracking-widest text-foreground hover:text-muted-foreground flex items-center gap-1.5 transition-colors font-bold"
             >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <span className="font-mono text-[10px] py-0.5 px-2 border border-border text-muted-foreground uppercase">
-                    {prod.category}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground opacity-60">
-                    ID: 00{idx + 1}
-                  </span>
-                </div>
+              <span>View full catalog</span>
+              <CaretRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </LinkNext>
+          </div>
 
-                {/* Blueprint Drawing Wrapper */}
-                <div className="w-full h-48 bg-black/40 border border-border/50 flex items-center justify-center p-4 relative overflow-hidden mb-6">
-                  {prod.svgPath}
-                  <div className="absolute bottom-2 right-2 font-mono text-[9px] text-neutral-600 uppercase tracking-widest">
-                    VRD CAD V1
+          {/* Cards Grid */}
+          <StaggerContainer className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {featuredProducts.map((prod, idx) => (
+              <StaggerItem
+                key={prod.id}
+                className="group flex flex-col justify-between border border-border/40 bg-white dark:bg-neutral-900 p-8 rounded-[32px] shadow-sm hover:border-neutral-850 hover:shadow-xl transition-all duration-300 relative overflow-hidden h-full"
+              >
+                <div>
+                  <div className="flex justify-between items-center mb-6 select-none">
+                    <span className="font-mono text-[9px] py-1 px-3 border border-border/80 text-muted-foreground uppercase rounded-full bg-neutral-50 dark:bg-neutral-800">
+                      {prod.category}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground opacity-60">
+                      ID: 00{idx + 1}
+                    </span>
                   </div>
+
+                  {/* Blueprint Drawing Wrapper */}
+                  <div className="relative w-full h-52 rounded-2xl bg-neutral-950 border border-neutral-850 flex items-center justify-center p-6 overflow-hidden mb-6 bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:20px_20px]">
+                    {/* Radial brand-red glow on hover */}
+                    <div 
+                      className="absolute inset-0 pointer-events-none opacity-40 transition-opacity duration-300 group-hover:opacity-60" 
+                      style={{ background: 'radial-gradient(circle, rgba(239,68,68,0.03) 0%, transparent 80%)' }}
+                    />
+                    
+                    {prod.svgPath}
+                    
+                    <div className="absolute bottom-3 right-3 font-mono text-[8px] text-neutral-600 uppercase tracking-widest select-none">
+                      VRD CAD V1.2
+                    </div>
+                    <div className="absolute top-3 left-3 font-mono text-[8px] text-neutral-600 uppercase tracking-widest select-none">
+                      SCALE 1:1
+                    </div>
+                  </div>
+
+                  <h3 className="text-2xl font-black uppercase tracking-tight text-neutral-900 dark:text-white mb-2">
+                    {prod.name}
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-6">
+                    {prod.description}
+                  </p>
                 </div>
 
-                <h3 className="text-xl font-bold uppercase tracking-tight text-foreground mb-2">
-                  {prod.name}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-                  {prod.description}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-border/40 flex flex-col gap-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-                  Specs: {prod.specs}
-                </span>
-                <LinkNext
-                  href={`/catalog/${prod.id}`}
-                  className="font-mono text-[10px] uppercase tracking-widest text-brand-red hover:text-brand-red/80 flex items-center gap-1 mt-2 font-bold"
-                >
-                  View Specifications <ArrowRight className="h-3 w-3" />
-                </LinkNext>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+                <div className="pt-6 border-t border-border/30 flex flex-col gap-2 mt-auto">
+                  <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground select-none">
+                    <span className="w-1 h-1 rounded-full bg-neutral-400" />
+                    <span>Specs: {prod.specs}</span>
+                  </div>
+                  <LinkNext
+                    href={`/catalog/${prod.id}`}
+                    className="group inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-neutral-950 dark:text-white hover:text-neutral-600 transition-colors font-bold mt-2 w-fit"
+                  >
+                    <span>View Specifications</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 text-brand-red" />
+                  </LinkNext>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
       </section>
 
       {/* 5. CAPABILITIES SECTION */}
-      <section className="w-full px-4 md:px-10 py-24 border-b border-border">
-        <div className="mb-16">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block mb-4">
-            [ Factory Operations ]
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tighter uppercase">
-            Our Capabilities
-          </h2>
-        </div>
+      <section className="relative w-full px-4 pb-4 pt-0">
+        <div className="relative w-full rounded-4xl overflow-hidden bg-white dark:bg-neutral-900 border border-border/10 py-16 md:py-24 px-6 md:px-12 shadow-sm">
+          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            
+            {/* Left Column: Section Summary */}
+            <div className="lg:col-span-4 flex flex-col gap-6 text-left lg:sticky lg:top-24">
+              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block select-none">
+                [ Factory Operations ]
+              </span>
+              <h2 className="text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground leading-none">
+                Our Capabilities
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-sm mt-2">
+                From 3D CAD design prototyping to bulk assembly and rigorous flex testing, we control every manufacturing step at our Sikandra facility.
+              </p>
+              
+              {/* Technical active status indicators */}
+              <div className="hidden lg:flex flex-col gap-4 mt-8 pt-8 border-t border-border/60 font-mono text-[9px] uppercase tracking-widest text-neutral-400 select-none">
+                <div className="flex items-center gap-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" />
+                  <span>Agra Unit 1: Active lasting</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>Agra Unit 2: QA & packaging</span>
+                </div>
+              </div>
+            </div>
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border border border-border">
-          {capabilities.map((cap) => (
-            <StaggerItem
-              key={cap.num}
-              className="bg-background p-8 flex flex-col justify-between min-h-[260px] group hover:bg-card/25 transition-all duration-300"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <span className="font-mono text-3xl font-extrabold text-neutral-300 group-hover:text-brand-red transition-colors duration-300">
-                  {cap.num}
-                </span>
-                <span className="p-2 border border-border/60 rounded-full text-brand-red group-hover:bg-brand-red group-hover:text-white transition-all duration-300">
-                  {cap.num === "01" && <Sparkle className="h-4 w-4" />}
-                  {cap.num === "02" && <ShieldCheck className="h-4 w-4" />}
-                  {cap.num === "03" && <Factory className="h-4 w-4" />}
-                  {cap.num === "04" && <Globe className="h-4 w-4" />}
-                </span>
-              </div>
-              <div>
-                <h3 className="text-lg font-bold uppercase tracking-tight text-foreground mb-3">
-                  {cap.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  {cap.desc}
-                </p>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+            {/* Right Column: Cards Grid */}
+            <div className="lg:col-span-8 w-full">
+              <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {capabilities.map((cap) => (
+                  <StaggerItem
+                    key={cap.num}
+                    className="bg-[#fafafa] dark:bg-neutral-850 border border-border/60 rounded-3xl p-8 flex flex-col justify-between min-h-[220px] group hover:border-neutral-800 hover:shadow-md transition-all duration-300"
+                  >
+                    <div className="flex justify-between items-start mb-6">
+                      <span className="font-mono text-2xl font-extrabold text-neutral-300 group-hover:text-brand-red transition-colors duration-300">
+                        {cap.num}
+                      </span>
+                      <span className="p-2.5 border border-border/60 rounded-full text-brand-red bg-white dark:bg-neutral-800 group-hover:bg-brand-red group-hover:text-white transition-all duration-300 select-none shadow-sm">
+                        {cap.num === "01" && <Sparkle className="h-4.5 w-4.5" />}
+                        {cap.num === "02" && <ShieldCheck className="h-4.5 w-4.5" />}
+                        {cap.num === "03" && <Factory className="h-4.5 w-4.5" />}
+                        {cap.num === "04" && <Globe className="h-4.5 w-4.5" />}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold uppercase tracking-tight text-neutral-900 dark:text-white mb-2">
+                        {cap.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {cap.desc}
+                      </p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </div>
+
+          </div>
+
+        </div>
       </section>
 
       {/* 6. SERVICES SECTION (DARK ACCORDION CARD WITH BG IMAGE) */}
@@ -1853,7 +2107,7 @@ export default function HomePage() {
 
             <div className="flex flex-col gap-6 my-8">
               <span className="text-lg font-bold tracking-tight text-foreground select-none">
-                vrdexports®
+                VRD EXPORTS
               </span>
 
               <div className="flex flex-col gap-2">
@@ -2071,7 +2325,7 @@ export default function HomePage() {
             {/* Top row: Brand & Big Header */}
             <div className="flex flex-col text-left select-none">
               <span className="font-mono text-xs uppercase tracking-widest text-foreground block mb-6">
-                vrdexports®
+                VRD EXPORTS
               </span>
               <h2 className="text-4xl sm:text-5xl md:text-[5.5vw] font-black tracking-tighter leading-[0.95] text-foreground uppercase max-w-lg">
                 The faces <span className="text-muted-foreground font-normal">behind</span> <br />
@@ -2110,135 +2364,171 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Column: 2x2 Team Grid */}
+          {/* Right Column: Team Grid */}
           <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6 items-stretch">
-            {/* Team Member 1 */}
-            <FadeIn direction="up" delay={0.1} duration={0.6} className="relative aspect-[3/4] rounded-[28px] overflow-hidden bg-neutral-900 border border-border/10 group shadow-md cursor-pointer">
-              <Image 
-                src="/lauren-thompson.png" 
-                alt="Lauren Thompson" 
-                fill 
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75 z-10 pointer-events-none" />
-              
-              <div className="absolute top-5 left-5 z-20 flex items-center justify-center w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white text-xs pointer-events-none select-none font-bold">
-                +
-              </div>
-              <div className="absolute top-5 right-5 z-20 flex flex-col text-right font-sans pointer-events-none">
-                <span className="text-[10px] sm:text-xs font-bold text-white tracking-wide uppercase">Design Lead</span>
-                <span className="text-[8px] font-mono text-neutral-400 mt-0.5">at vrdexports®</span>
-              </div>
-              <div className="absolute bottom-6 left-6 z-20 flex flex-col text-left font-sans pointer-events-none">
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none">Lauren</span>
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none mt-0.5">Thompson</span>
-              </div>
-            </FadeIn>
+            {teamMembers.map((member, index) => {
+              const isDirector = member.role === "Director";
+              return (
+                <FadeIn
+                  key={member.name}
+                  direction="up"
+                  delay={0.1 * (index + 1)}
+                  duration={0.6}
+                  className={`relative ${
+                    isDirector ? "col-span-2 aspect-[1.5/1]" : "col-span-1 aspect-[3/4]"
+                  } rounded-[28px] overflow-hidden bg-neutral-900 border border-border/10 group shadow-md cursor-pointer no-cursor-snap`}
+                >
+                  <Image
+                    src={member.image}
+                    alt={member.name}
+                    fill
+                    sizes={isDirector ? "100vw" : "(max-width: 768px) 50vw, 25vw"}
+                    className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 group-hover:blur-md group-hover:brightness-[0.35] transition-all duration-700 pointer-events-none"
+                  />
+                  {/* Default overlay for bottom name visibility */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80 z-10 pointer-events-none transition-all duration-500 group-hover:bg-black/60" />
+                  
+                  <div className="absolute top-5 left-5 z-20 flex items-center justify-center w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white text-xs pointer-events-none select-none font-bold">
+                    +
+                  </div>
 
-            {/* Team Member 2 */}
-            <FadeIn direction="up" delay={0.2} duration={0.6} className="relative aspect-[3/4] rounded-[28px] overflow-hidden bg-neutral-900 border border-border/10 group shadow-md cursor-pointer">
-              <Image 
-                src="/michael-wilson.png" 
-                alt="Michael Wilson" 
-                fill 
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75 z-10 pointer-events-none" />
-              
-              <div className="absolute top-5 left-5 z-20 flex items-center justify-center w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white text-xs pointer-events-none select-none font-bold">
-                +
-              </div>
-              <div className="absolute top-5 right-5 z-20 flex flex-col text-right font-sans pointer-events-none">
-                <span className="text-[10px] sm:text-xs font-bold text-white tracking-wide uppercase">Production Manager</span>
-                <span className="text-[8px] font-mono text-neutral-400 mt-0.5">at vrdexports®</span>
-              </div>
-              <div className="absolute bottom-6 left-6 z-20 flex flex-col text-left font-sans pointer-events-none">
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none">Michael</span>
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none mt-0.5">Wilson</span>
-              </div>
-            </FadeIn>
+                  {/* Designation & Company (visible by default, styled beautifully) */}
+                  <div className="absolute top-5 right-5 z-20 flex flex-col text-right font-sans pointer-events-none transition-all duration-500 group-hover:opacity-0">
+                    <span className="text-[10px] sm:text-xs font-bold text-white tracking-wide uppercase">{member.role}</span>
+                    <span className="text-[8px] font-mono text-neutral-400 mt-0.5">at VRD Exports</span>
+                  </div>
 
-            {/* Team Member 3 */}
-            <FadeIn direction="up" delay={0.3} duration={0.6} className="relative aspect-[3/4] rounded-[28px] overflow-hidden bg-neutral-900 border border-border/10 group shadow-md cursor-pointer">
-              <Image 
-                src="/sarah-johnson.png" 
-                alt="Sarah Johnson" 
-                fill 
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75 z-10 pointer-events-none" />
-              
-              <div className="absolute top-5 left-5 z-20 flex items-center justify-center w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white text-xs pointer-events-none select-none font-bold">
-                +
-              </div>
-              <div className="absolute top-5 right-5 z-20 flex flex-col text-right font-sans pointer-events-none">
-                <span className="text-[10px] sm:text-xs font-bold text-white tracking-wide uppercase">Quality Assurance Lead</span>
-                <span className="text-[8px] font-mono text-neutral-400 mt-0.5">at vrdexports®</span>
-              </div>
-              <div className="absolute bottom-6 left-6 z-20 flex flex-col text-left font-sans pointer-events-none">
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none">Sarah</span>
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none mt-0.5">Johnson</span>
-              </div>
-            </FadeIn>
+                  {/* Name (visible by default at bottom left) */}
+                  <div className="absolute bottom-6 left-6 z-20 flex flex-col text-left font-sans pointer-events-none">
+                    <span className="text-lg sm:text-2xl font-black text-white tracking-tight leading-none uppercase">
+                      {member.name}
+                    </span>
+                    <span className="text-[10px] font-mono text-neutral-400 mt-1 sm:hidden group-hover:block transition-all duration-300">
+                      {member.role}
+                    </span>
+                  </div>
 
-            {/* Team Member 4 */}
-            <FadeIn direction="up" delay={0.4} duration={0.6} className="relative aspect-[3/4] rounded-[28px] overflow-hidden bg-neutral-900 border border-border/10 group shadow-md cursor-pointer">
-              <Image 
-                src="/christopher-miller.png" 
-                alt="Christopher Miller" 
-                fill 
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75 z-10 pointer-events-none" />
-              
-              <div className="absolute top-5 left-5 z-20 flex items-center justify-center w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white text-xs pointer-events-none select-none font-bold">
-                +
-              </div>
-              <div className="absolute top-5 right-5 z-20 flex flex-col text-right font-sans pointer-events-none">
-                <span className="text-[10px] sm:text-xs font-bold text-white tracking-wide uppercase">Supply Chain Director</span>
-                <span className="text-[8px] font-mono text-neutral-400 mt-0.5">at vrdexports®</span>
-              </div>
-              <div className="absolute bottom-6 left-6 z-20 flex flex-col text-left font-sans pointer-events-none">
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none">Christopher</span>
-                <span className="text-base sm:text-xl font-bold text-white tracking-tight leading-none mt-0.5">Miller</span>
-              </div>
-            </FadeIn>
+                  {/* Hover Reveal Content */}
+                  <div className="absolute inset-0 z-20 flex flex-col justify-end p-6 pb-16 sm:pb-6 text-left opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+                    <div className="max-w-md flex flex-col gap-2 mt-auto">
+                      <span className="text-[10px] font-mono text-brand-red uppercase tracking-wider font-bold">
+                        {member.role}
+                      </span>
+                      <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed font-sans">
+                        {member.about}
+                      </p>
+                      {member.email && (
+                        <span className="text-[10px] font-mono text-neutral-400 mt-1 select-all pointer-events-auto">
+                          {member.email}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </FadeIn>
+              );
+            })}
           </div>
 
         </div>
       </section>
 
-      {/* 7. CALL TO ACTION (CTA) */}
-      <section className="w-full px-4 md:px-10 py-32 text-center">
-        <FadeIn
-          direction="up"
-          delay={0.1}
-          duration={0.6}
-          className="max-w-3xl mx-auto flex flex-col items-center"
-        >
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground block mb-6">
-            [ Start Production ]
-          </span>
-          <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter uppercase mb-6 leading-tight">
-            Ready to manufacture your next footwear line?
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-10 max-w-xl">
-            Partner with VRD Exports for reliable bulk OEM/ODM shoes production.
-            Contact our Agra sales team for pricing sheets, minimum order
-            quantities (MOQ), and shipping estimates.
-          </p>
-          <LinkNext
-            href="/contact"
-            className="group inline-flex items-center justify-center bg-brand-red px-8 py-4 text-xs font-mono font-bold uppercase tracking-widest text-white transition-all hover:bg-brand-red/90 shadow-md"
-          >
-            Inquire Now & Get Free Quote
-            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </LinkNext>
-        </FadeIn>
+      {/* 7. CONTACT US SECTION */}
+      <section className="relative w-full px-4 pb-4 pt-0">
+        <div className="relative w-full rounded-4xl overflow-hidden bg-neutral-950 text-white py-16 md:py-24 px-6 md:px-16 shadow-2xl flex items-center min-h-[75vh]">
+          {/* Background Image & Gradient Overlays */}
+          <div className="absolute inset-0 z-0">
+            <Image 
+              src="/shoe-lasting-workshop.png" 
+              alt="VRD Exports Factory Workshop" 
+              fill 
+              sizes="100vw"
+              className="object-cover object-center grayscale opacity-15 pointer-events-none"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/95 pointer-events-none z-10" />
+
+          {/* Content Wrapper */}
+          <div className="relative z-20 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Left Column: Form & Copyright */}
+            <div className="lg:col-span-5 flex flex-col gap-6">
+              <FadeIn direction="right" delay={0.1} duration={0.6}>
+                <Suspense fallback={
+                  <div className="bg-white text-black p-8 rounded-[28px] flex items-center justify-center font-mono text-xs uppercase">
+                    Loading Form...
+                  </div>
+                }>
+                  <ContactFormInner />
+                </Suspense>
+              </FadeIn>
+              <span className="font-mono text-[9px] text-neutral-500 uppercase tracking-widest text-left select-none pl-4 mt-2">
+                © 2026 VRD Exports
+              </span>
+            </div>
+
+            {/* Right Column: Title, Copy, Subcolumns, Direct Card */}
+            <div className="lg:col-span-7 flex flex-col gap-10 text-left">
+              <FadeIn direction="up" delay={0.2} duration={0.6}>
+                <h2 className="text-5xl sm:text-6xl md:text-[6vw] font-black tracking-tighter leading-none text-white uppercase select-none">
+                  Let's talk.
+                </h2>
+                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-sans max-w-xl mt-4">
+                  Tell us about your footwear project—whether it's OEM production, private label development, or export logistics.
+                </p>
+              </FadeIn>
+
+              {/* Separator */}
+              <div className="w-full h-px bg-white/10" />
+
+              {/* Two parallel subcolumns */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12">
+                <FadeIn direction="up" delay={0.3} duration={0.6} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-white font-bold text-sm">
+                    <Envelope size={20} className="text-white" />
+                    <span>Quick response.</span>
+                  </div>
+                  <p className="text-xs text-neutral-400 leading-relaxed max-w-xs font-sans">
+                    Our Agra sales desk will verify your details and respond with a price sheet quote within 24 hours.
+                  </p>
+                </FadeIn>
+
+                <FadeIn direction="up" delay={0.4} duration={0.6} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-white font-bold text-sm">
+                    <ChartLineUp size={20} className="text-white" />
+                    <span>Clear next steps.</span>
+                  </div>
+                  <p className="text-xs text-neutral-400 leading-relaxed max-w-xs font-sans">
+                    Following the initial brief, we will compile sample timelines, production schedules, and shipping estimates.
+                  </p>
+                </FadeIn>
+              </div>
+
+              {/* Direct Contact Lauren Thompson Card */}
+              <FadeIn direction="up" delay={0.5} duration={0.6} className="w-full sm:w-fit">
+                <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-[24px] p-4 flex items-center gap-4 pr-6">
+                  <div className="relative w-12 h-12 rounded-2xl overflow-hidden bg-neutral-850 border border-white/10 flex-shrink-0">
+                    <Image 
+                      src="/lauren-thompson.png" 
+                      alt="Lauren Thompson" 
+                      fill 
+                      className="object-cover grayscale"
+                    />
+                  </div>
+                  <div className="flex flex-col text-left font-sans">
+                    <span className="text-[9px] font-mono text-neutral-400">Design Lead at VRD Exports</span>
+                    <span className="text-sm font-bold text-white leading-none mt-1">Lauren Thompson</span>
+                  </div>
+                  <a 
+                    href="mailto:info@vrdexports.in" 
+                    className="ml-auto bg-white hover:bg-neutral-200 text-black px-4 py-2 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors select-none"
+                  >
+                    <span>Ask directly</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-black" />
+                  </a>
+                </div>
+              </FadeIn>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Progressive Blur Bottom Edge Overlay */}
